@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HaverCode LC Interview Prep Series</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3.5em;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.3em;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .sessions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .session-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .session-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .session-card.completed::before {
+            content: "✓";
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #10b981;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .session-card.coming-soon {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .session-number {
+            color: #667eea;
+            font-size: 0.9em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .session-title {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .session-topics {
+            color: #666;
+            font-size: 1em;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .session-topics ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .session-topics li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .session-topics li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .start-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .coming-soon-badge {
+            background: #fbbf24;
+            color: #92400e;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+            width: 100%;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 60px;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            .sessions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 HaverCode LeetCode Interview Prep Series  (Fall 2025)</h1>
+        <p class="subtitle">Algorithms and data structures for technical interviews</p>
+
+        <div class="sessions-grid">
+            <!-- Session 1 -->
+            <div class="session-card completed">
+                <div class="session-number">Session 1</div>
+                <h2 class="session-title">Arrays & Hashing</h2>
+                <div class="session-topics">
+                    <ul>
+                        <li>Hash Maps & Hash Sets fundamentals</li>
+                        <li>Time-space tradeoffs</li>
+                        <li>Common patterns for duplicate detection</li>
+                        <li>Frequency counting techniques</li>
+                    </ul>
+                </div>
+                <span class="start-button" style="cursor:not-allowed;">Review Unavaliable</span>
+            </div>
+
+            <!-- Session 2 -->
+            <div class="session-card completed">
+                <div class="session-number">Session 2</div>
+                <h2 class="session-title">Two Pointer & Sliding Window</h2>
+                <div class="session-topics">
+                    <ul>
+                        <li>Two Pointer technique (opposite & same direction)</li>
+                        <li>Valid Palindrome & Two Sum problems</li>
+                        <li>Sliding Window optimization</li>
+                        <li>Best Time to Buy and Sell Stock</li>
+                        <li>Longest Substring problems</li>
+                    </ul>
+                </div>
+                <a href="session2.html" class="start-button">Review Session →</a>
+            </div>
+
+            <!-- Session 3 -->
+            <div class="session-card">
+                <div class="session-number">Session 3</div>
+                <h2 class="session-title">Linked Lists & Fast/Slow Pointers</h2>
+                <div class="session-topics">
+                    <ul>
+                        <li>Linked List structure & operations</li>
+                        <li>Reverse Linked List & Merge operations</li>
+                        <li>Fast & Slow Pointer technique</li>
+                        <li>Cycle detection in linked lists</li>
+                        <li>Finding middle & removing nodes</li>
+                    </ul>
+                </div>
+                <a href="session3.html" class="start-button">Start Session →</a>
+            </div>
+
+            <!-- Session 4 -->
+            <div class="session-card coming-soon">
+                <div class="session-number">Session 4</div>
+                <h2 class="session-title">Binary Search</h2>
+                <div class="session-topics">
+                    <ul>
+                        <li>Binary Search algorithm & template</li>
+                        <li>Search in sorted & rotated arrays</li>
+                        <li>Finding minimum & maximum elements</li>
+                        <li>Binary search variations & edge cases</li>
+                    </ul>
+                </div>
+                <span class="coming-soon-badge">Coming Soon</span>
+            </div>
+
+            <!-- Session 5 -->
+            <div class="session-card coming-soon">
+                <div class="session-number">Session 5</div>
+                <h2 class="session-title">Stacks & Queues</h2>
+                <div class="session-topics">
+                    <ul>
+                        <li>Stack & Queue fundamentals</li>
+                        <li>Valid Parentheses & Min Stack</li>
+                        <li>Implementing queues with stacks</li>
+                        <li>Monotonic stack problems</li>
+                    </ul>
+                </div>
+                <span class="coming-soon-badge">Coming Soon</span>
+            </div>
+
+            <!-- Session 6 -->
+            <div class="session-card coming-soon">
+                <div class="session-number">Session 6</div>
+                <h2 class="session-title">Trees & Graphs</h2>
+                <div class="session-topics">
+                    <ul>
+                        <li>Tree traversals (BFS & DFS)</li>
+                        <li>Binary search trees</li>
+                        <li>Graph representations</li>
+                        <li>Graph traversal algorithms</li>
+                    </ul>
+                </div>
+                <span class="coming-soon-badge">Coming Soon</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>@HaverCode 2025-2026</p>
+        </div>
+    </div>
+</body>
+</html>

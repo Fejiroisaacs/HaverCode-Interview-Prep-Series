@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Pointer & Sliding Window Session</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            background: white;
+            width: 90%;
+            max-width: 1000px;
+            height: 85vh;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 60px;
+            display: none;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .slide.active {
+            display: flex;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+
+        p, li {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        ul {
+            margin-left: 30px;
+        }
+
+        .code-block {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.5;
+        }
+
+        .example-box {
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .visual-demo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            gap: 10px;
+        }
+
+        .array-item {
+            width: 60px;
+            height: 60px;
+            background: #e0e7ff;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .pointer {
+            color: #764ba2;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .nav-buttons {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            color: #667eea;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .problem-tag {
+            display: inline-block;
+            background: #ffd700;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .easy { background: #d4edda; color: #155724; }
+        .medium { background: #fff3cd; color: #856404; }
+
+        .content-scroll {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-5px);
+        }
+
+        .content-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .content-scroll::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-button">← Back to Sessions</a>
+    
+    <div class="slide-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div class="content-scroll">
+                <h1>Two Pointer & Sliding Window</h1>
+                <p style="text-align: center; font-size: 1.5em; margin-top: 30px;">LeetCode Problem Solving Session</p>
+                <div style="text-align: center; margin-top: 50px;">
+                    <h3>Today's Agenda:</h3>
+                    <ul style="list-style: none; margin-left: 0;">
+                        <li>✓ Two Pointer Algorithm</li>
+                        <li>✓ Practice: Valid Palindrome</li>
+                        <li>✓ Quick Review: Arrays & Hashing</li>
+                        <li>✓ Practice: Two Sum & Two Sum II</li>
+                        <li>✓ Sliding Window Algorithm</li>
+                        <li>✓ Practice: Best Time to Buy/Sell Stock</li>
+                        <li>✓ Challenge: Longest Substring Without Repeating Characters</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="slide-number">1 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()" disabled>Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 2: Two Pointer Introduction -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>What is the Two Pointer Technique?</h2>
+                <p>The Two Pointer technique uses two pointers (or indices) to traverse a data structure, typically an array or string, to solve problems efficiently.</p>
+                
+                <h3>Key Concepts:</h3>
+                <ul>
+                    <li><strong>Two pointers</strong> move through the data structure based on specific conditions</li>
+                    <li>Pointers can move in the <strong>same direction</strong> or <strong>opposite directions</strong></li>
+                    <li>Reduces time complexity from O(n²) to O(n) in many cases</li>
+                </ul>
+
+                <h3>Common Patterns:</h3>
+                <ul>
+                    <li><strong>Opposite Direction:</strong> One pointer at start, one at end (palindromes, pair sums)</li>
+                    <li><strong>Same Direction:</strong> Fast and slow pointers (removing duplicates, sliding windows)</li>
+                </ul>
+            </div>
+            <div class="slide-number">2 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 3: Two Pointer Visual Example -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Two Pointer Visualization</h2>
+                <p>Example: Finding a pair that sums to a target in a sorted array</p>
+                
+                <div class="visual-demo">
+                    <span class="pointer">L →</span>
+                    <div class="array-item">1</div>
+                    <div class="array-item">3</div>
+                    <div class="array-item">5</div>
+                    <div class="array-item">7</div>
+                    <div class="array-item">9</div>
+                    <span class="pointer">← R</span>
+                </div>
+
+                <div class="example-box">
+                    <h3>How it works:</h3>
+                    <p><strong>Left Pointer (L)</strong> starts at the beginning</p>
+                    <p><strong>Right Pointer (R)</strong> starts at the end</p>
+                    <p><strong>Strategy:</strong></p>
+                    <ul>
+                        <li>If sum is too small → move L right</li>
+                        <li>If sum is too large → move R left</li>
+                        <li>If sum equals target → found!</li>
+                    </ul>
+                </div>
+
+                <p><strong>Time Complexity:</strong> O(n) - Each element visited at most once</p>
+                <p><strong>Space Complexity:</strong> O(1) - Only two pointers used</p>
+            </div>
+            <div class="slide-number">3 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 4: Valid Palindrome Problem -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Problem: Valid Palindrome</h2>
+                <a href="https://leetcode.com/problems/valid-palindrome/description/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #125 🔗</span>
+                </a>
+                <span class="difficulty easy">Easy</span>
+                
+                <h3>Problem Description:</h3>
+                <p>A phrase is a palindrome if, after converting all uppercase letters to lowercase and removing all non-alphanumeric characters, it reads the same forward and backward.</p>
+                
+                <p>Given a string <code>s</code>, return <code>true</code> if it is a palindrome, or <code>false</code> otherwise.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> s = "A man, a plan, a canal: Panama"</p>
+                    <p><strong>Output:</strong> true</p>
+                    <p><strong>Explanation:</strong> "amanaplanacanalpanama" is a palindrome</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> s = "race a car"</p>
+                    <p><strong>Output:</strong> false</p>
+                    <p><strong>Explanation:</strong> "raceacar" is not a palindrome</p>
+                </div>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/valid-palindrome/description/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            🚀 Live Demo - Let's Code!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">4 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 5: Valid Palindrome Approach -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Valid Palindrome - Two Pointer Approach</h2>
+                
+                <h3>Strategy:</h3>
+                <ul>
+                    <li>Use left pointer at start, right pointer at end</li>
+                    <li>Skip non-alphanumeric characters</li>
+                    <li>Compare characters (case-insensitive)</li>
+                    <li>Move pointers inward until they meet</li>
+                </ul>
+
+                <div class="code-block">
+def isPalindrome(s):
+    left, right = 0, len(s) - 1
+    
+    while left < right:
+        # Skip non-alphanumeric characters
+        while left < right and not s[left].isalnum():
+            left += 1
+        while left < right and not s[right].isalnum():
+            right -= 1
+        
+        # Compare characters (case-insensitive)
+        if s[left].lower() != s[right].lower():
+            return False
+        
+        left += 1
+        right -= 1
+    
+    return True
+                </div>
+
+                <p><strong>Time Complexity:</strong> O(n)</p>
+                <p><strong>Space Complexity:</strong> O(1)</p>
+            </div>
+            <div class="slide-number">5 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 6: Arrays & Hashing Review -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Quick Review: Arrays & Hashing</h2>
+                
+                <h3>Key Concepts from Last Session:</h3>
+                <ul>
+                    <li><strong>Hash Maps (Dictionaries):</strong> Store key-value pairs for O(1) lookup</li>
+                    <li><strong>Hash Sets:</strong> Store unique elements for O(1) membership testing</li>
+                    <li><strong>Common Use Cases:</strong> Finding duplicates, counting frequencies, storing indices</li>
+                </ul>
+
+                <h3>Why Hashing?</h3>
+                <div class="example-box">
+                    <p>Instead of nested loops O(n²), we can achieve O(n) by trading space for time</p>
+                    <p><strong>Pattern:</strong> "Have we seen this before?" → Use a hash map/set!</p>
+                </div>
+
+                <h3>Coming Up:</h3>
+                <p>We'll see how hashing solves the Two Sum problem, then contrast it with the Two Pointer approach for Two Sum II</p>
+            </div>
+            <div class="slide-number">6 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 7: Two Sum Problem -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Problem: Two Sum</h2>
+                <a href="https://leetcode.com/problems/two-sum/description/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #1 🔗</span>
+                </a>
+                <span class="difficulty easy">Easy</span>
+                
+                <h3>Problem Description:</h3>
+                <p>Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers that add up to <code>target</code>.</p>
+                
+                <p>You may assume that each input has exactly one solution, and you may not use the same element twice.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> nums = [2,7,11,15], target = 9</p>
+                    <p><strong>Output:</strong> [0,1]</p>
+                    <p><strong>Explanation:</strong> nums[0] + nums[1] = 2 + 7 = 9</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> nums = [3,2,4], target = 6</p>
+                    <p><strong>Output:</strong> [1,2]</p>
+                </div>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/two-sum/description/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            🚀 Live Demo - Let's Code!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">7 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 8: Two Sum Hash Map Solution -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Two Sum - Hash Map Approach</h2>
+                
+                <h3>Strategy:</h3>
+                <ul>
+                    <li>Use a hash map to store numbers we've seen and their indices</li>
+                    <li>For each number, check if (target - number) exists in the map</li>
+                    <li>If yes, we found our pair! If no, add current number to map</li>
+                </ul>
+
+                <div class="code-block">
+def twoSum(nums, target):
+    seen = {}  # value -> index
+    
+    for i, num in enumerate(nums):
+        complement = target - num
+        
+        if complement in seen:
+            return [seen[complement], i]
+        
+        seen[num] = i
+    
+    return []
+                </div>
+
+                <p><strong>Time Complexity:</strong> O(n) - Single pass through array</p>
+                <p><strong>Space Complexity:</strong> O(n) - Hash map storage</p>
+                <p><strong>Key Insight:</strong> Array is NOT sorted, so two pointers won't work efficiently here</p>
+            </div>
+            <div class="slide-number">8 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 9: Two Sum II Problem -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Your Turn: Two Sum II - Input Array Is Sorted</h2>
+                <a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/description/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #167 🔗</span>
+                </a>
+                <span class="difficulty medium">Medium</span>
+                
+                <h3>Problem Description:</h3>
+                <p>Given a 1-indexed array of integers <code>numbers</code> that is already sorted in non-decreasing order, find two numbers that add up to a specific <code>target</code>.</p>
+                
+                <p>Return the indices of the two numbers (1-indexed) as an integer array of length 2.</p>
+
+                <div class="example-box">
+                    <h3>Example:</h3>
+                    <p><strong>Input:</strong> numbers = [2,7,11,15], target = 9</p>
+                    <p><strong>Output:</strong> [1,2]</p>
+                    <p><strong>Explanation:</strong> 2 + 7 = 9. Return indices 1 and 2 (1-indexed)</p>
+                </div>
+
+                <h3>Hint:</h3>
+                <p>The array is SORTED! Can you use the two pointer technique we just learned?</p>
+                <p><strong>Challenge:</strong> Solve it in O(1) extra space</p>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/description/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            💪 Try It Yourself!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">9 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 10: Sliding Window Introduction -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>What is the Sliding Window Technique?</h2>
+                <p>The Sliding Window technique is used to solve problems involving subarrays or substrings by maintaining a "window" that slides through the data structure.</p>
+                
+                <h3>Key Concepts:</h3>
+                <ul>
+                    <li>Maintain a <strong>window</strong> defined by two pointers (left and right)</li>
+                    <li>The window <strong>expands</strong> by moving the right pointer</li>
+                    <li>The window <strong>contracts</strong> by moving the left pointer</li>
+                    <li>Optimizes problems from O(n²) to O(n)</li>
+                </ul>
+
+                <h3>When to Use Sliding Window:</h3>
+                <ul>
+                    <li>Finding maximum/minimum subarray of size k</li>
+                    <li>Longest/shortest substring with certain properties</li>
+                    <li>Problems involving contiguous sequences</li>
+                </ul>
+            </div>
+            <div class="slide-number">10 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 11: Sliding Window Visual -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Sliding Window Visualization</h2>
+                <p>Example: Finding maximum sum of subarray of size 3</p>
+                
+                <div class="visual-demo">
+                    <span class="pointer">L</span>
+                    <div class="array-item" style="background: #c7d2fe;">2</div>
+                    <div class="array-item" style="background: #c7d2fe;">1</div>
+                    <div class="array-item" style="background: #c7d2fe;">5</div>
+                    <div class="array-item">1</div>
+                    <div class="array-item">3</div>
+                    <div class="array-item">4</div>
+                    <span class="pointer">R</span>
+                </div>
+                <p style="text-align: center; font-weight: bold;">Window Sum = 8</p>
+
+                <div style="margin: 30px 0;">↓ Slide the window right</div>
+
+                <div class="visual-demo">
+                    <div class="array-item">2</div>
+                    <span class="pointer">L</span>
+                    <div class="array-item" style="background: #c7d2fe;">1</div>
+                    <div class="array-item" style="background: #c7d2fe;">5</div>
+                    <div class="array-item" style="background: #c7d2fe;">1</div>
+                    <div class="array-item">3</div>
+                    <div class="array-item">4</div>
+                    <span class="pointer">R</span>
+                </div>
+                <p style="text-align: center; font-weight: bold;">Window Sum = 7</p>
+
+                <div class="example-box">
+                    <p><strong>Insight:</strong> Instead of recalculating the entire sum, we subtract the left element and add the new right element!</p>
+                </div>
+            </div>
+            <div class="slide-number">11 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 12: Best Time to Buy and Sell Stock -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Problem: Best Time to Buy and Sell Stock</h2>
+                <a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/description/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #121 🔗</span>
+                </a>
+                <span class="difficulty easy">Easy</span>
+                
+                <h3>Problem Description:</h3>
+                <p>You are given an array <code>prices</code> where <code>prices[i]</code> is the price of a given stock on the ith day.</p>
+                
+                <p>You want to maximize your profit by choosing a single day to buy and a different day in the future to sell.</p>
+                
+                <p>Return the maximum profit you can achieve. If no profit is possible, return 0.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> prices = [7,1,5,3,6,4]</p>
+                    <p><strong>Output:</strong> 5</p>
+                    <p><strong>Explanation:</strong> Buy on day 2 (price = 1) and sell on day 5 (price = 6), profit = 6-1 = 5</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> prices = [7,6,4,3,1]</p>
+                    <p><strong>Output:</strong> 0</p>
+                    <p><strong>Explanation:</strong> No profit possible (prices only decrease)</p>
+                </div>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/description/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            🚀 Live Demo - Let's Code!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">12 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 13: Best Time to Buy and Sell Stock Solution -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Best Time to Buy and Sell Stock - Solution</h2>
+                
+                <h3>Sliding Window Approach:</h3>
+                <ul>
+                    <li>Track the minimum price seen so far (buy price)</li>
+                    <li>For each price, calculate potential profit if we sell today</li>
+                    <li>Keep track of maximum profit</li>
+                    <li>The "window" is between buy day and current day</li>
+                </ul>
+
+                <div class="code-block">
+def maxProfit(prices):
+    min_price = float('inf')
+    max_profit = 0
+    
+    for price in prices:
+        # Update minimum price (best day to buy so far)
+        min_price = min(min_price, price)
+        
+        # Calculate profit if we sell today
+        profit = price - min_price
+        
+        # Update maximum profit
+        max_profit = max(max_profit, profit)
+    
+    return max_profit
+                </div>
+
+                <p><strong>Time Complexity:</strong> O(n)</p>
+                <p><strong>Space Complexity:</strong> O(1)</p>
+            </div>
+            <div class="slide-number">13 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 14: Longest Substring Challenge -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Your Turn: Longest Substring Without Repeating Characters</h2>
+                <a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/description/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #3 🔗</span>
+                </a>
+                <span class="difficulty medium">Medium</span>
+                
+                <h3>Problem Description:</h3>
+                <p>Given a string <code>s</code>, find the length of the longest substring without repeating characters.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> s = "abcabcbb"</p>
+                    <p><strong>Output:</strong> 3</p>
+                    <p><strong>Explanation:</strong> "abc" is the longest substring without repeating characters</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> s = "bbbbb"</p>
+                    <p><strong>Output:</strong> 1</p>
+                    <p><strong>Explanation:</strong> "b" is the longest substring</p>
+                </div>
+
+                <h3>Hints:</h3>
+                <ul>
+                    <li>Use a sliding window with left and right pointers</li>
+                    <li>Use a hash set to track characters in current window</li>
+                    <li>When you find a duplicate, shrink the window from the left</li>
+                </ul>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/description/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            💪 Try It Yourself!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">14 / 14</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()" disabled>Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = n;
+            slides[currentSlide].classList.add('active');
+            updateButtons();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function updateButtons() {
+            const prevButtons = document.querySelectorAll('.nav-buttons button:first-child');
+            const nextButtons = document.querySelectorAll('.nav-buttons button:last-child');
+            
+            prevButtons.forEach(btn => {
+                btn.disabled = currentSlide === 0;
+            });
+            
+            nextButtons.forEach(btn => {
+                btn.disabled = currentSlide === totalSlides - 1;
+            });
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Initialize
+        updateButtons();
+    </script>
+</body>
+</html>
