@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session 3: Linked Lists & Fast/Slow Pointers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            background: white;
+            width: 90%;
+            max-width: 1000px;
+            height: 85vh;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 60px;
+            display: none;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .slide.active {
+            display: flex;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 30px;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+
+        p, li {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        ul {
+            margin-left: 30px;
+        }
+
+        .code-block {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.5;
+        }
+
+        .example-box {
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .visual-demo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .node {
+            background: #e0e7ff;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .node-value {
+            font-weight: bold;
+            font-size: 1.3em;
+            color: #333;
+        }
+
+        .arrow {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .null-node {
+            color: #999;
+            font-style: italic;
+        }
+
+        .pointer {
+            color: #764ba2;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .nav-buttons {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            color: #667eea;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-5px);
+        }
+
+        .problem-tag {
+            display: inline-block;
+            background: #ffd700;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .easy { background: #d4edda; color: #155724; }
+        .medium { background: #fff3cd; color: #856404; }
+
+        .content-scroll {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .content-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .content-scroll::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-button">← Back to Sessions</a>
+    
+    <div class="slide-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div class="content-scroll">
+                <h1>Linked Lists & Fast/Slow Pointers</h1>
+                <p style="text-align: center; font-size: 1.5em; margin-top: 30px;">Session 3: LeetCode Problem Solving</p>
+                <div style="text-align: center; margin-top: 50px;">
+                    <h3>Today's Agenda:</h3>
+                    <ul style="list-style: none; margin-left: 0;">
+                        <li>✓ Introduction to Linked Lists</li>
+                        <li>✓ Practice: Reverse Linked List</li>
+                        <li>✓ Practice: Merge Two Sorted Lists</li>
+                        <li>✓ Review: Two Pointer Technique</li>
+                        <li>✓ Fast & Slow Pointer Algorithm</li>
+                        <li>✓ Practice: Linked List Cycle</li>
+                        <li>✓ Challenge: Middle of Linked List</li>
+                        <li>✓ Challenge: Remove Nth Node from End</li>
+                        <li>✓ Advanced: Reverse Linked List II</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="slide-number">1 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()" disabled>Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 2: What is a Linked List -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>What is a Linked List?</h2>
+                <p>A linked list is a linear data structure where elements (called nodes) are connected using pointers. Unlike arrays, elements are not stored in contiguous memory locations.</p>
+                
+                <h3>Node Structure:</h3>
+                <div class="code-block">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val    # Value stored in the node
+        self.next = next  # Pointer to the next node</div>
+
+                <h3>Visual Representation:</h3>
+                <div class="visual-demo">
+                    <div class="node">
+                        <span class="node-value">1</span>
+                        <span>→</span>
+                    </div>
+                    <div class="node">
+                        <span class="node-value">2</span>
+                        <span>→</span>
+                    </div>
+                    <div class="node">
+                        <span class="node-value">3</span>
+                        <span>→</span>
+                    </div>
+                    <span class="null-node">None</span>
+                </div>
+
+                <h3>Key Properties:</h3>
+                <ul>
+                    <li><strong>Dynamic size:</strong> Can grow or shrink at runtime</li>
+                    <li><strong>Efficient insertion/deletion:</strong> O(1) when you have the pointer</li>
+                    <li><strong>Sequential access:</strong> Must traverse from head to access elements</li>
+                    <li><strong>No random access:</strong> Cannot access elements by index like arrays</li>
+                </ul>
+            </div>
+            <div class="slide-number">2 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 3: Basic Operations -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Linked List Basic Operations</h2>
+                
+                <h3>1. Traversal:</h3>
+                <div class="code-block">def traverse(head):
+    current = head
+    while current:
+        print(current.val)
+        current = current.next</div>
+                <p><strong>Time:</strong> O(n) - Visit each node once</p>
+
+                <h3>2. Insertion at Beginning:</h3>
+                <div class="code-block">def insert_at_beginning(head, val):
+    new_node = ListNode(val)
+    new_node.next = head
+    return new_node  # New head</div>
+                <p><strong>Time:</strong> O(1) - Just update pointers</p>
+
+                <h3>3. Deletion:</h3>
+                <div class="code-block">def delete_node(head, val):
+    if head.val == val:
+        return head.next
+    
+    current = head
+    while current.next:
+        if current.next.val == val:
+            current.next = current.next.next
+            break
+        current = current.next
+    return head</div>
+                <p><strong>Time:</strong> O(n) - May need to traverse entire list</p>
+            </div>
+            <div class="slide-number">3 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 4: Reverse Linked List Problem -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Problem: Reverse Linked List</h2>
+                <a href="https://leetcode.com/problems/reverse-linked-list/solutions/127809/reverse-linked-list/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #206 🔗</span>
+                </a>
+                <span class="difficulty easy">Easy</span>
+                
+                <h3>Problem Description:</h3>
+                <p>Given the <code>head</code> of a singly linked list, reverse the list, and return the reversed list.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> head = [1,2,3,4,5]</p>
+                    <p><strong>Output:</strong> [5,4,3,2,1]</p>
+                    <div class="visual-demo">
+                        <div>Before: 1 → 2 → 3 → 4 → 5 → None</div>
+                    </div>
+                    <div class="visual-demo">
+                        <div>After: 5 → 4 → 3 → 2 → 1 → None</div>
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> head = []</p>
+                    <p><strong>Output:</strong> []</p>
+                </div>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/reverse-linked-list/solutions/127809/reverse-linked-list/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            🚀 Live Demo - Let's Code!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">4 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 5: Reverse Linked List Solution -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Reverse Linked List - Iterative Approach</h2>
+                
+                <h3>Strategy:</h3>
+                <ul>
+                    <li>Use three pointers: prev, current, next</li>
+                    <li>Reverse the direction of each pointer one by one</li>
+                    <li>Move all pointers forward until we reach the end</li>
+                </ul>
+
+                <div class="code-block">def reverseList(head):
+    prev = None
+    current = head
+    
+    while current:
+        # Save next node
+        next_temp = current.next
+        
+        # Reverse the pointer
+        current.next = prev
+        
+        # Move prev and current forward
+        prev = current
+        current = next_temp
+    
+    return prev  # New head</div>
+
+                <h3>Complexity Analysis:</h3>
+                <p><strong>Time Complexity:</strong> O(n) - Visit each node exactly once</p>
+                <p><strong>Space Complexity:</strong> O(1) - Only use a constant amount of extra space</p>
+
+                <p><strong>Key Insight:</strong> We need to save the next node before reversing the pointer, otherwise we lose the reference to the rest of the list!</p>
+            </div>
+            <div class="slide-number">5 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 6: Merge Two Sorted Lists Problem -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Problem: Merge Two Sorted Lists</h2>
+                <a href="https://leetcode.com/problems/merge-two-sorted-lists/description/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #21 🔗</span>
+                </a>
+                <span class="difficulty easy">Easy</span>
+                
+                <h3>Problem Description:</h3>
+                <p>You are given the heads of two sorted linked lists <code>list1</code> and <code>list2</code>.</p>
+                <p>Merge the two lists into one sorted list. The list should be made by splicing together the nodes of the first two lists.</p>
+                <p>Return the head of the merged linked list.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> list1 = [1,2,4], list2 = [1,3,4]</p>
+                    <p><strong>Output:</strong> [1,1,2,3,4,4]</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> list1 = [], list2 = [0]</p>
+                    <p><strong>Output:</strong> [0]</p>
+                </div>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/merge-two-sorted-lists/description/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            🚀 Live Demo - Let's Code!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">6 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 7: Merge Two Sorted Lists Solution -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Merge Two Sorted Lists - Solution</h2>
+                
+                <h3>Strategy:</h3>
+                <ul>
+                    <li>Create a dummy node to simplify edge cases</li>
+                    <li>Compare values from both lists</li>
+                    <li>Attach the smaller node to the result</li>
+                    <li>Move the pointer of the list we took from</li>
+                </ul>
+
+                <div class="code-block">def mergeTwoLists(list1, list2):
+    # Create dummy node
+    dummy = ListNode(0)
+    current = dummy
+    
+    # Merge while both lists have nodes
+    while list1 and list2:
+        if list1.val <= list2.val:
+            current.next = list1
+            list1 = list1.next
+        else:
+            current.next = list2
+            list2 = list2.next
+        current = current.next
+    
+    # Attach remaining nodes
+    current.next = list1 if list1 else list2
+    
+    return dummy.next</div>
+
+                <h3>Complexity Analysis:</h3>
+                <p><strong>Time Complexity:</strong> O(n + m) - Where n and m are lengths of the two lists</p>
+                <p><strong>Space Complexity:</strong> O(1) - Only rearranging pointers, not creating new nodes</p>
+            </div>
+            <div class="slide-number">7 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 8: Two Pointer Recap -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Quick Review: Two Pointer Technique</h2>
+                <p style="color: #764ba2; font-weight: bold;">Let's refresh what we learned in Session 2...</p>
+                
+                <h3>Key Concepts:</h3>
+                <ul>
+                    <li><strong>Two pointers</strong> traverse a data structure simultaneously</li>
+                    <li><strong>Opposite direction:</strong> One at start, one at end (palindromes, two sum)</li>
+                    <li><strong>Same direction:</strong> Both moving forward at different speeds</li>
+                    <li>Optimizes problems from O(n²) to O(n)</li>
+                </ul>
+
+                <div class="example-box">
+                    <h3>Remember: Two Sum II (Sorted Array)</h3>
+                    <div class="visual-demo">
+                        <span class="pointer">L →</span>
+                        <div style="width: 50px; height: 50px; background: #e0e7ff; border: 2px solid #667eea; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold;">2</div>
+                        <div style="width: 50px; height: 50px; background: #e0e7ff; border: 2px solid #667eea; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold;">7</div>
+                        <div style="width: 50px; height: 50px; background: #e0e7ff; border: 2px solid #667eea; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold;">11</div>
+                        <div style="width: 50px; height: 50px; background: #e0e7ff; border: 2px solid #667eea; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold;">15</div>
+                        <span class="pointer">← R</span>
+                    </div>
+                </div>
+
+                <h3>Today's Extension:</h3>
+                <p>We'll apply this same concept to <strong>linked lists</strong> with the <strong>Fast & Slow Pointer</strong> technique!</p>
+            </div>
+            <div class="slide-number">8 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 9: Fast & Slow Pointer Introduction -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Fast & Slow Pointer Technique</h2>
+                <p>Also known as the <strong>"Tortoise and Hare"</strong> algorithm, this technique uses two pointers moving at different speeds through a linked list.</p>
+                
+                <h3>Key Concepts:</h3>
+                <ul>
+                    <li><strong>Slow pointer:</strong> Moves one step at a time</li>
+                    <li><strong>Fast pointer:</strong> Moves two steps at a time</li>
+                    <li>Both pointers start at the head of the list</li>
+                    <li>Different speeds reveal structural properties of the list</li>
+                </ul>
+
+                <h3>Common Use Cases:</h3>
+                <ul>
+                    <li><strong>Cycle Detection:</strong> If there's a cycle, fast will eventually meet slow</li>
+                    <li><strong>Finding Middle:</strong> When fast reaches end, slow is at middle</li>
+                    <li><strong>Finding Nth from End:</strong> Offset the pointers by N steps</li>
+                </ul>
+
+                <div class="example-box">
+                    <h3>Why Different Speeds?</h3>
+                    <p>The relative speed difference allows us to extract information about the list structure in a single pass - much more efficient than multiple traversals!</p>
+                </div>
+            </div>
+            <div class="slide-number">9 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 10: Fast & Slow Pointer Visualization -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Fast & Slow Pointer Visualization</h2>
+                <p>Example: Finding the middle of a linked list</p>
+                
+                <h3>Step 1: Initial State</h3>
+                <div class="visual-demo">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="pointer">S/F</span>
+                        <div class="node"><span class="node-value">1</span></div>
+                        <span class="arrow">→</span>
+                        <div class="node"><span class="node-value">2</span></div>
+                        <span class="arrow">→</span>
+                        <div class="node"><span class="node-value">3</span></div>
+                        <span class="arrow">→</span>
+                        <div class="node"><span class="node-value">4</span></div>
+                        <span class="arrow">→</span>
+                        <div class="node"><span class="node-value">5</span></div>
+                        <span class="arrow">→</span>
+                        <span class="null-node">None</span>
+                    </div>
+                </div>
+
+                <h3>Step 2: After One Iteration</h3>
+                <div class="visual-demo">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="node"><span class="node-value">1</span></div>
+                        <span class="arrow">→</span>
+                        <div class="node" style="position: relative;">
+                            <span class="node-value">2</span>
+                            <span class="pointer" style="position: absolute; top: -25px; font-size: 1em;">S</span>
+                        </div>
+                        <span class="arrow">→</span>
+                        <div class="node" style="position: relative;">
+                            <span class="node-value">3</span>
+                            <span class="pointer" style="position: absolute; top: -25px; font-size: 1em;">F</span>
+                        </div>
+                        <span class="arrow">→</span>
+                        <div class="node"><span class="node-value">4</span></div>
+                        <span class="arrow">→</span>
+                        <div class="node"><span class="node-value">5</span></div>
+                        <span class="arrow">→</span>
+                        <span class="null-node">None</span>
+                    </div>
+                </div>
+
+                <h3>Final State: Fast at End, Slow at Middle!</h3>
+                <div class="visual-demo">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="node"><span class="node-value">1</span></div>
+                        <span class="arrow">→</span>
+                        <div class="node"><span class="node-value">2</span></div>
+                        <span class="arrow">→</span>
+                        <div class="node" style="position: relative;">
+                            <span class="node-value">3</span>
+                            <span class="pointer" style="position: absolute; top: -25px; font-size: 1em;">S</span>
+                        </div>
+                        <span class="arrow">→</span>
+                        <div class="node"><span class="node-value">4</span></div>
+                        <span class="arrow">→</span>
+                        <div class="node"><span class="node-value">5</span></div>
+                        <span class="arrow">→</span>
+                        <span class="null-node" style="position: relative;">
+                            None
+                            <span class="pointer" style="position: absolute; top: -25px; font-size: 1em;">F</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">10 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 11: Linked List Cycle Problem -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Problem: Linked List Cycle</h2>
+                <a href="https://leetcode.com/problems/linked-list-cycle/description/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #141 🔗</span>
+                </a>
+                <span class="difficulty easy">Easy</span>
+                
+                <h3>Problem Description:</h3>
+                <p>Given <code>head</code>, the head of a linked list, determine if the linked list has a cycle in it.</p>
+                <p>A cycle exists if there is some node in the list that can be reached again by continuously following the <code>next</code> pointer.</p>
+                <p>Return <code>true</code> if there is a cycle, otherwise return <code>false</code>.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> head = [3,2,0,-4], pos = 1</p>
+                    <p><strong>Output:</strong> true</p>
+                    <p><strong>Explanation:</strong> There is a cycle where the tail connects back to the 1st node (index 1)</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> head = [1,2], pos = -1</p>
+                    <p><strong>Output:</strong> false</p>
+                    <p><strong>Explanation:</strong> No cycle in the linked list</p>
+                </div>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/linked-list-cycle/description/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            🚀 Live Demo - Let's Code!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">11 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 12: Linked List Cycle Solution -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Linked List Cycle - Fast & Slow Solution</h2>
+                
+                <h3>Strategy:</h3>
+                <ul>
+                    <li>Use fast and slow pointers starting at head</li>
+                    <li>Move slow one step, fast two steps</li>
+                    <li>If there's a cycle, they will eventually meet</li>
+                    <li>If fast reaches None, there's no cycle</li>
+                </ul>
+
+                <div class="code-block">def hasCycle(head):
+    if not head or not head.next:
+        return False
+    
+    slow = head
+    fast = head
+    
+    while fast and fast.next:
+        slow = slow.next        # Move 1 step
+        fast = fast.next.next   # Move 2 steps
+        
+        if slow == fast:
+            return True  # Cycle detected!
+    
+    return False  # Reached end, no cycle</div>
+
+                <h3>Complexity Analysis:</h3>
+                <p><strong>Time Complexity:</strong> O(n) - In worst case, fast visits all nodes once</p>
+                <p><strong>Space Complexity:</strong> O(1) - Only two pointers used</p>
+
+                <p><strong>Why It Works:</strong> If there's a cycle, the fast pointer will eventually "lap" the slow pointer and they'll meet. It's like two runners on a circular track at different speeds!</p>
+            </div>
+            <div class="slide-number">12 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 13: Middle of Linked List Problem -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Your Turn: Middle of the Linked List</h2>
+                <a href="https://leetcode.com/problems/middle-of-the-linked-list/description/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #876 🔗</span>
+                </a>
+                <span class="difficulty easy">Easy</span>
+                
+                <h3>Problem Description:</h3>
+                <p>Given the <code>head</code> of a singly linked list, return the middle node of the linked list.</p>
+                <p>If there are two middle nodes, return the <strong>second middle</strong> node.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> head = [1,2,3,4,5]</p>
+                    <p><strong>Output:</strong> [3,4,5]</p>
+                    <p><strong>Explanation:</strong> The middle node has value 3</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> head = [1,2,3,4,5,6]</p>
+                    <p><strong>Output:</strong> [4,5,6]</p>
+                    <p><strong>Explanation:</strong> Two middle nodes (3 and 4), return the second one</p>
+                </div>
+
+                <h3>Hint:</h3>
+                <p>Use the fast and slow pointer technique! When fast reaches the end, where is slow?</p>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/middle-of-the-linked-list/description/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            💪 Try It Yourself!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">13 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 14: Remove Nth Node Problem -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Your Turn: Remove Nth Node From End of List</h2>
+                <a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/description/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #19 🔗</span>
+                </a>
+                <span class="difficulty medium">Medium</span>
+                
+                <h3>Problem Description:</h3>
+                <p>Given the <code>head</code> of a linked list, remove the <code>nth</code> node from the end of the list and return its head.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> head = [1,2,3,4,5], n = 2</p>
+                    <p><strong>Output:</strong> [1,2,3,5]</p>
+                    <p><strong>Explanation:</strong> Remove the 2nd node from the end (node with value 4)</p>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> head = [1], n = 1</p>
+                    <p><strong>Output:</strong> []</p>
+                </div>
+
+                <h3>Hints:</h3>
+                <ul>
+                    <li>Use two pointers with a gap of n nodes between them</li>
+                    <li>Move fast pointer n steps ahead first</li>
+                    <li>Then move both pointers together</li>
+                    <li>When fast reaches end, slow is at the node before the one to delete</li>
+                </ul>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/description/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            💪 Try It Yourself!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">14 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 15: Reverse Linked List II Problem -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Advanced Challenge: Reverse Linked List II</h2>
+                <a href="https://leetcode.com/problems/reverse-linked-list-ii/editorial/" target="_blank" style="text-decoration: none;">
+                    <span class="problem-tag" style="cursor: pointer;">LeetCode #92 🔗</span>
+                </a>
+                <span class="difficulty medium">Medium</span>
+                
+                <h3>Problem Description:</h3>
+                <p>Given the <code>head</code> of a singly linked list and two integers <code>left</code> and <code>right</code> where <code>left <= right</code>, reverse the nodes of the list from position <code>left</code> to position <code>right</code>, and return the reversed list.</p>
+
+                <div class="example-box">
+                    <h3>Example 1:</h3>
+                    <p><strong>Input:</strong> head = [1,2,3,4,5], left = 2, right = 4</p>
+                    <p><strong>Output:</strong> [1,4,3,2,5]</p>
+                    <div style="margin-top: 15px;">
+                        <div>Before: 1 → 2 → 3 → 4 → 5</div>
+                        <div style="margin-top: 5px;">After:  1 → 4 → 3 → 2 → 5</div>
+                        <div style="margin-top: 5px; color: #764ba2;">(Reversed positions 2-4)</div>
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <h3>Example 2:</h3>
+                    <p><strong>Input:</strong> head = [5], left = 1, right = 1</p>
+                    <p><strong>Output:</strong> [5]</p>
+                </div>
+
+                <h3>Hints:</h3>
+                <ul>
+                    <li>This combines what you learned: traversal + reversal</li>
+                    <li>Find the node before <code>left</code> position</li>
+                    <li>Reverse the sublist from <code>left</code> to <code>right</code></li>
+                    <li>Reconnect the reversed portion with the rest of the list</li>
+                </ul>
+
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="https://leetcode.com/problems/reverse-linked-list-ii/editorial/" target="_blank" style="text-decoration: none;">
+                        <button style="font-size: 1.2em; padding: 15px 40px;">
+                            🔥 Advanced Challenge!
+                        </button>
+                    </a>
+                </div>
+            </div>
+            <div class="slide-number">15 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 16: Key Takeaways -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Key Takeaways from Today</h2>
+                
+                <h3>Linked List Fundamentals:</h3>
+                <ul>
+                    <li>Nodes connected by pointers - dynamic and flexible</li>
+                    <li>O(1) insertion/deletion when you have the pointer</li>
+                    <li>O(n) traversal - no random access like arrays</li>
+                    <li>Always watch for null/None pointers!</li>
+                </ul>
+
+                <h3>Fast & Slow Pointer Pattern:</h3>
+                <ul>
+                    <li><strong>Cycle Detection:</strong> If they meet, there's a cycle</li>
+                    <li><strong>Finding Middle:</strong> When fast reaches end, slow is at middle</li>
+                    <li><strong>Nth from End:</strong> Maintain n-node gap between pointers</li>
+                </ul>
+
+                <h3>Common Patterns to Remember:</h3>
+                <ul>
+                    <li>Use a <strong>dummy node</strong> to handle edge cases (especially head changes)</li>
+                    <li>Save <strong>next</strong> pointer before modifying current node</li>
+                    <li>Check for <strong>null/None</strong> before accessing .next</li>
+                    <li><strong>Draw it out!</strong> Linked list problems are very visual</li>
+                </ul>
+            </div>
+            <div class="slide-number">16 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 17: Practice Problems -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h2>Additional Practice Problems</h2>
+                <p>Want more practice? Try these related problems:</p>
+
+                <h3>Similar Difficulty:</h3>
+                <ul>
+                    <li><strong>Palindrome Linked List (#234)</strong> - Use fast/slow to find middle + reverse</li>
+                    <li><strong>Intersection of Two Linked Lists (#160)</strong> - Two pointer technique</li>
+                    <li><strong>Delete Node in a Linked List (#237)</strong> - Tricky deletion problem</li>
+                </ul>
+
+                <h3>Step Up the Challenge:</h3>
+                <ul>
+                    <li><strong>Reorder List (#143)</strong> - Combines finding middle + reversing + merging</li>
+                    <li><strong>Copy List with Random Pointer (#138)</strong> - Deep copy with extra pointers</li>
+                    <li><strong>LRU Cache (#146)</strong> - Linked list + hash map combination</li>
+                </ul>
+
+                <h3>Coming Up Next Session:</h3>
+                <p style="color: #667eea; font-weight: bold; font-size: 1.3em; margin-top: 30px;">
+                    Session 4: Binary Search
+                </p>
+                <p>We'll learn how to efficiently search in sorted data structures!</p>
+            </div>
+            <div class="slide-number">17 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()">Next</button>
+            </div>
+        </div>
+
+        <!-- Slide 18: Thank You -->
+        <div class="slide">
+            <div class="content-scroll">
+                <h1 style="margin-top: 100px;">Great Work Today! 🎉</h1>
+                <p style="text-align: center; font-size: 1.5em; margin-top: 40px;">
+                    You've mastered Linked Lists and Fast/Slow Pointers
+                </p>
+                <div style="text-align: center; margin-top: 60px;">
+                    <p style="font-size: 1.3em; color: #666;">Keep practicing and see you next session!</p>
+                    <div style="margin-top: 50px;">
+                        <a href="index.html" style="text-decoration: none;">
+                            <button style="font-size: 1.2em; padding: 15px 40px;">
+                                ← Back to All Sessions
+                            </button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">18 / 18</div>
+            <div class="nav-buttons">
+                <button onclick="prevSlide()">Previous</button>
+                <button onclick="nextSlide()" disabled>Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = n;
+            slides[currentSlide].classList.add('active');
+            updateButtons();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function updateButtons() {
+            const prevButtons = document.querySelectorAll('.nav-buttons button:first-child');
+            const nextButtons = document.querySelectorAll('.nav-buttons button:last-child');
+            
+            prevButtons.forEach(btn => {
+                btn.disabled = currentSlide === 0;
+            });
+            
+            nextButtons.forEach(btn => {
+                btn.disabled = currentSlide === totalSlides - 1;
+            });
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Initialize
+        updateButtons();
+    </script>
+    <script>
+document.addEventListener("DOMContentLoaded", function() {
+  if (window.innerWidth < 768) {
+    const warning = document.createElement("div");
+    warning.textContent = "⚠️ This website isn't optimized for small screens. For the best experience, please use a laptop or desktop.";
+    warning.style.position = "fixed";
+    warning.style.top = "0";
+    warning.style.left = "0";
+    warning.style.width = "100%";
+    warning.style.backgroundColor = "#ffcc00";
+    warning.style.color = "#000";
+    warning.style.textAlign = "center";
+    warning.style.padding = "10px";
+    warning.style.zIndex = "10000";
+    warning.style.fontSize = "14px";
+    warning.style.fontFamily = "sans-serif";
+    document.body.prepend(warning);
+    const bannerHeight = warning.offsetHeight;
+    document.body.style.marginTop = bannerHeight + "px";
+    const backButton = document.querySelector(".back-button");
+    if (backButton) {
+      backButton.style.top = (10 + bannerHeight) + "px";
+    }
+  }
+});
+</script>
+
+</body>
+</html>

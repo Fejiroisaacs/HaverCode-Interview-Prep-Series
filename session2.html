@@ -819,5 +819,31 @@ def maxProfit(prices):
         // Initialize
         updateButtons();
     </script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  if (window.innerWidth < 768) {
+    const warning = document.createElement("div");
+    warning.textContent = "⚠️ This website isn't optimized for small screens. For the best experience, please use a laptop or desktop.";
+    warning.style.position = "fixed";
+    warning.style.top = "0";
+    warning.style.left = "0";
+    warning.style.width = "100%";
+    warning.style.backgroundColor = "#ffcc00";
+    warning.style.color = "#000";
+    warning.style.textAlign = "center";
+    warning.style.padding = "10px";
+    warning.style.zIndex = "10000";
+    warning.style.fontSize = "14px";
+    warning.style.fontFamily = "sans-serif";
+    document.body.prepend(warning);
+    const bannerHeight = warning.offsetHeight;
+    document.body.style.marginTop = bannerHeight + "px";
+    const backButton = document.querySelector(".back-button");
+    if (backButton) {
+      backButton.style.top = (10 + bannerHeight) + "px";
+    }
+  }
+});
+</script>
 </body>
 </html>
